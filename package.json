@@ -1,0 +1,21 @@
+{
+  "name": "church-of-evolution",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Church of Evolution — An art project by Dr. Karl Friehs. Founded four billion years ago. Officially registered in 2023.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.1.0",
+    "gsap": "^3.12.7",
+    "jspdf": "^2.5.2",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "sharp": "^0.33.5"
+  }
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 80" fill="none" role="img" aria-label="Dr. Karl Friehs signature">
+  <!-- Clean calligraphic placeholder signature — replace with Karl's scanned signature when supplied -->
+  <path
+    d="M 18 58 C 20 35, 25 18, 28 14 M 44 17 C 34 26, 26 35, 22 41 C 28 43, 35 50, 44 57 C 50 59, 56 54, 60 47 C 62 43, 57 40, 53 45 C 49 50, 53 57, 60 55 C 65 53, 69 47, 73 43 C 75 47, 74 53, 76 55 C 80 55, 86 48, 90 42 C 92 48, 91 55, 95 55 C 100 54, 107 40, 111 22 C 113 15, 108 17, 106 25 C 103 38, 103 52, 108 55 C 112 56, 117 52, 121 47"
+    stroke="#141c2e"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 136 58 C 140 38, 145 21, 149 15 C 158 14, 169 13, 178 14 M 142 35 C 151 34, 160 33, 168 33 M 156 54 C 160 47, 165 41, 168 45 C 169 49, 169 54, 173 54 C 177 54, 181 47, 183 43 C 184 48, 184 53, 188 53 C 193 53, 198 46, 200 42 C 196 42, 194 49, 198 53 C 203 55, 210 47, 214 35 C 217 26, 219 19, 217 18 C 214 23, 211 40, 212 53 C 215 47, 221 42, 224 46 C 226 50, 226 54, 231 54 C 236 53, 241 47, 243 43 C 247 45, 249 51, 244 55 C 240 58, 235 56, 233 54"
+    stroke="#141c2e"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="184" cy="35" r="1.4" fill="#141c2e" />
+</svg>

@@ -1,0 +1,826 @@
+---
+import '../styles/global.css';
+import { translations } from '../i18n/translations';
+
+const t = translations.en;
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const stageImages = [
+  `${base}images/stage-1-human.webp`,
+  `${base}images/stage-2-ancestor.webp`,
+  `${base}images/stage-3-tetrapod.webp`,
+  `${base}images/stage-4-cell.webp`,
+  `${base}images/stage-5-tree-of-life.webp`,
+];
+
+const faithImages = [
+  `${base}images/faith-worldview.webp`,
+  `${base}images/faith-dao.webp`,
+  `${base}images/faith-ethics.webp`,
+  `${base}images/faith-ritual.webp`,
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="theme-color" content="#0d1320" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={`${base}images/hero-lighthouse.webp`} />
+
+    <!-- Favicon using Karl's emblem -->
+    <link rel="icon" type="image/svg+xml" href={`${base}images/coe-logo.svg`} />
+
+    <!-- Preload hero & first stage only (Performance requirement) -->
+    <link rel="preload" as="image" href={`${base}images/hero-lighthouse.webp`} fetchpriority="high" />
+    <link rel="preload" as="image" href={`${base}images/stage-1-human.webp`} />
+
+    <!-- Google Fonts: Noto Sans variable weights 300–700 (supports EN, DE, KA) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body data-base-url={base}>
+    <a class="sr-only" href="#main-content">Skip to main content</a>
+
+    <!-- ================================================================
+         Navigation Header
+         ================================================================ -->
+    <header class="site-header" id="site-header">
+      <nav class="nav-inner" aria-label="Primary">
+        <a href="#home" class="nav-brand">
+          <img
+            src={`${base}images/coe-logo.svg`}
+            alt="Church of Evolution logo"
+            width="80"
+            height="41"
+          />
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#journey" data-i18n="nav.journey">{t.nav.journey}</a></li>
+          <li><a href="#faith" data-i18n="nav.faith">{t.nav.faith}</a></li>
+          <li><a href="#join" data-i18n="nav.join">{t.nav.join}</a></li>
+          <li><a href="#founder" data-i18n="nav.founder">{t.nav.founder}</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">{t.nav.faq}</a></li>
+          <li><a href="#family" data-i18n="nav.members">{t.nav.members}</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button
+              type="button"
+              class="lang-btn is-active"
+              data-lang="en"
+              aria-pressed="true"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              class="lang-btn"
+              data-lang="de"
+              aria-pressed="false"
+            >
+              DE
+            </button>
+          </div>
+          <a href="#join" class="nav-cta" data-i18n="nav.join">{t.nav.join}</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <!-- ==============================================================
+           3.1 HOME (HERO) — Photorealistic Lighthouse + Three.js Beam
+           ============================================================== -->
+      <section class="hero" id="home" aria-label="Church of Evolution">
+        <div class="hero-bg-layer" id="hero-bg-layer" aria-hidden="true">
+          <img
+            src={`${base}images/hero-lighthouse.webp`}
+            alt="A lone white-and-dark striped lighthouse on a rocky headland above a calm dark sea under a starry deep navy sky"
+            class="hero-photo"
+            width="1920"
+            height="1080"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="hero-vignette" aria-hidden="true"></div>
+        <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+
+        <div class="hero-content">
+          <div class="hero-logo-wrap beam-reveal">
+            <img
+              src={`${base}images/coe-logo.svg`}
+              alt="Church of Evolution — lighthouse on a half sun above an open book"
+              width="240"
+              height="123"
+            />
+          </div>
+
+          <h1 class="hero-title beam-reveal" data-i18n="hero.title">
+            {t.hero.title}
+          </h1>
+
+          <div class="hero-story">
+            <p class="beam-reveal" data-i18n="hero.lead1">{t.hero.lead1}</p>
+            <p class="beam-reveal" data-i18n="hero.lead2">{t.hero.lead2}</p>
+            <p class="beam-reveal" data-i18n="hero.lead3">{t.hero.lead3}</p>
+            <p class="hero-refrain beam-reveal" data-i18n="hero.refrain">
+              {t.hero.refrain}
+            </p>
+          </div>
+
+          <p class="hero-art-note beam-reveal" data-i18n="hero.artNotice">
+            {t.hero.artNotice}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="beam-arrow-btn"
+          id="hero-follow-btn"
+          aria-label="Follow the light back in time"
+        >
+          <span data-i18n="hero.followLight">{t.hero.followLight}</span>
+          <span class="beam-arrow-icon" aria-hidden="true">
+            <span class="beam-arrow-cone"></span>
+            <svg
+              class="beam-arrow-chevron"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+      </section>
+
+      <!-- ==============================================================
+           3.2 THE JOURNEY BACK IN TIME (GSAP ScrollTrigger + Three.js)
+           ============================================================== -->
+      <section
+        class="story-section"
+        id="journey"
+        aria-label="The journey back in time"
+      >
+        <div class="story-stage-wrapper" id="story-stage-wrapper">
+          <canvas
+            class="story-webgl-canvas"
+            id="story-webgl-canvas"
+            aria-hidden="true"
+          ></canvas>
+          <div class="story-scrim" aria-hidden="true"></div>
+
+          <!-- Top HUD: Year Counter -->
+          <div class="story-hud-top">
+            <span class="story-hud-kicker" data-i18n="story.sectionLabel">
+              {t.story.sectionLabel}
+            </span>
+            <div
+              class="story-year-counter"
+              id="story-year-counter"
+              aria-live="polite"
+            >
+              {t.story.stages[0].yearDisplay}
+            </div>
+          </div>
+
+          <!-- Narrative Captions for Each Stage -->
+          <div class="story-captions">
+            {
+              t.story.stages.map((stage, idx) => (
+                <article
+                  class={`story-caption-card ${idx === 0 ? 'is-active' : ''}`}
+                  data-stage-index={idx}
+                >
+                  <h2
+                    class="story-caption-title"
+                    data-i18n={`story.stages.${idx}.title`}
+                  >
+                    {stage.title}
+                  </h2>
+                  <p
+                    class="story-caption-copy"
+                    data-i18n={`story.stages.${idx}.copy`}
+                  >
+                    {stage.copy}
+                  </p>
+                </article>
+              ))
+            }
+          </div>
+
+          <!-- Right-Edge Vertical Timeline -->
+          <nav
+            class="story-timeline"
+            aria-label="Evolutionary timeline navigation"
+          >
+            <span class="timeline-bound" data-i18n="story.timelineTop">
+              {t.story.timelineTop}
+            </span>
+
+            <div class="timeline-track-wrap">
+              <div class="timeline-rail" aria-hidden="true">
+                <div class="timeline-rail-fill" id="timeline-rail-fill"></div>
+                <div class="timeline-glow-dot" id="timeline-glow-dot"></div>
+              </div>
+
+              {
+                t.story.stages.map((stage, idx) => (
+                  <button
+                    type="button"
+                    class={`timeline-stop ${idx === 0 ? 'is-active' : ''}`}
+                    data-stage-jump={idx}
+                    aria-current={idx === 0 ? 'step' : 'false'}
+                  >
+                    <span data-i18n={`story.stages.${idx}.timelineLabel`}>
+                      {stage.timelineLabel}
+                    </span>
+                    <span class="timeline-stop-pip" aria-hidden="true" />
+                  </button>
+                ))
+              }
+            </div>
+
+            <span class="timeline-bound" data-i18n="story.timelineBottom">
+              {t.story.timelineBottom}
+            </span>
+          </nav>
+
+          <!-- Pulsing Lighthouse Beam Arrow to jump to next stage -->
+          <button
+            type="button"
+            class="beam-arrow-btn story-next-btn"
+            id="story-next-btn"
+            aria-label="Jump to next evolutionary stage"
+          >
+            <span class="beam-arrow-icon" aria-hidden="true">
+              <span class="beam-arrow-cone"></span>
+              <svg
+                class="beam-arrow-chevron"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Reduced-Motion Accessible Fallback (shown automatically via CSS media query) -->
+        <div class="container story-reduced-list">
+          {
+            t.story.stages.map((stage, idx) => (
+              <article class="story-reduced-card">
+                <img
+                  src={stageImages[idx]}
+                  alt={stage.alt}
+                  data-i18n-alt={`story.stages.${idx}.alt`}
+                  loading="lazy"
+                />
+                <div class="story-reduced-body">
+                  <p class="eyebrow" data-i18n={`story.stages.${idx}.yearDisplay`}>
+                    {stage.yearDisplay}
+                  </p>
+                  <h2 data-i18n={`story.stages.${idx}.title`}>{stage.title}</h2>
+                  <p data-i18n={`story.stages.${idx}.copy`}>{stage.copy}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           3.3 OUR FAITH — The Four Building Blocks
+           ============================================================== -->
+      <section class="section-padded" id="faith">
+        <div class="container">
+          <p class="eyebrow" data-i18n="faith.eyebrow">{t.faith.eyebrow}</p>
+          <h2 class="section-heading" data-i18n="faith.heading">
+            {t.faith.heading}
+          </h2>
+          <p class="section-intro" data-i18n="faith.intro">{t.faith.intro}</p>
+
+          <div class="faith-grid">
+            {
+              t.faith.blocks.map((block, idx) => (
+                <article class="faith-card">
+                  <div class="faith-media">
+                    <img
+                      src={faithImages[idx]}
+                      alt={block.alt}
+                      data-i18n-alt={`faith.blocks.${idx}.alt`}
+                      width="1200"
+                      height="675"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="faith-body">
+                    <span
+                      class="faith-label"
+                      data-i18n={`faith.blocks.${idx}.label`}
+                    >
+                      {block.label}
+                    </span>
+                    <h3
+                      class="faith-title"
+                      data-i18n={`faith.blocks.${idx}.title`}
+                    >
+                      {block.title}
+                    </h3>
+                    {block.quote && (
+                      <blockquote
+                        class="faith-quote"
+                        data-i18n={`faith.blocks.${idx}.quote`}
+                      >
+                        {block.quote}
+                      </blockquote>
+                    )}
+                    <p
+                      class="faith-desc"
+                      data-i18n={`faith.blocks.${idx}.description`}
+                    >
+                      {block.description}
+                    </p>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           3.4 & 3.5 JOIN THE FAMILY + ON-THE-FLY A4 PDF CERTIFICATE
+           ============================================================== -->
+      <section class="section-padded join-section" id="join">
+        <div class="container">
+          <p class="eyebrow" data-i18n="join.eyebrow">{t.join.eyebrow}</p>
+          <h2 class="section-heading" data-i18n="join.heading">
+            {t.join.heading}
+          </h2>
+          <p class="section-intro" data-i18n="join.intro">{t.join.intro}</p>
+
+          <div class="join-shell">
+            <!-- Step 1: Identity & GDPR Consents -->
+            <div class="join-card">
+              <h3 class="join-step-title" data-i18n="join.step1Title">
+                {t.join.step1Title}
+              </h3>
+
+              <div class="form-group">
+                <label
+                  for="join-name"
+                  class="form-label"
+                  data-i18n="join.nameLabel"
+                >
+                  {t.join.nameLabel}
+                </label>
+                <input
+                  id="join-name"
+                  type="text"
+                  class="form-input"
+                  autocomplete="name"
+                  placeholder={t.join.namePlaceholder}
+                  data-i18n-placeholder="join.namePlaceholder"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label
+                  for="join-email"
+                  class="form-label"
+                  data-i18n="join.emailLabel"
+                >
+                  {t.join.emailLabel}
+                </label>
+                <input
+                  id="join-email"
+                  type="email"
+                  class="form-input"
+                  autocomplete="email"
+                  placeholder={t.join.emailPlaceholder}
+                  data-i18n-placeholder="join.emailPlaceholder"
+                />
+                <span class="form-hint" data-i18n="join.emailHint">
+                  {t.join.emailHint}
+                </span>
+              </div>
+
+              <div class="form-group">
+                <label
+                  for="join-region"
+                  class="form-label"
+                  data-i18n="join.locationLabel"
+                >
+                  {t.join.locationLabel}
+                </label>
+                <input
+                  id="join-region"
+                  type="text"
+                  class="form-input"
+                  placeholder={t.join.locationPlaceholder}
+                  data-i18n-placeholder="join.locationPlaceholder"
+                />
+              </div>
+
+              <div class="consent-stack">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="consent-newsletter" />
+                  <span data-i18n="join.consentNewsletter">
+                    {t.join.consentNewsletter}
+                  </span>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="consent-wall" checked />
+                  <span data-i18n="join.consentWall">
+                    {t.join.consentWall}
+                  </span>
+                </label>
+                <p class="form-hint" style="margin: 0.25rem 0 0;">
+                  <span data-i18n="join.privacyPrefix">
+                    {t.join.privacyPrefix}
+                  </span>
+                  <button
+                    type="button"
+                    class="link-btn"
+                    data-open-privacy
+                    data-i18n="join.privacyLink"
+                  >
+                    {t.join.privacyLink}
+                  </button>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 2: Say the words -->
+            <div class="join-card">
+              <h3 class="join-step-title" data-i18n="join.step2Title">
+                {t.join.step2Title}
+              </h3>
+              <p class="form-hint" style="margin: -0.75rem 0 1.25rem;" data-i18n="join.step2Hint">
+                {t.join.step2Hint}
+              </p>
+
+              <div class="vows-list" role="group" aria-label="Four statements">
+                {
+                  t.join.statements.map((stmt, idx) => (
+                    <button
+                      type="button"
+                      class="vow-btn"
+                      aria-pressed="false"
+                      data-vow-index={idx}
+                    >
+                      <span class="vow-header">
+                        <span class="vow-dot" aria-hidden="true" />
+                        <span data-i18n={`join.statements.${idx}`}>{stmt}</span>
+                      </span>
+                      <span
+                        class="vow-response"
+                        data-i18n="join.refrainAnswer"
+                      >
+                        {t.join.refrainAnswer}
+                      </span>
+                    </button>
+                  ))
+                }
+              </div>
+
+              <button
+                type="button"
+                id="join-submit-btn"
+                class="btn-primary"
+                disabled
+              >
+                <span data-i18n="join.submitButton">{t.join.submitButton}</span>
+              </button>
+              <p
+                id="join-submit-hint"
+                class="form-hint"
+                style="text-align: center; margin-top: 0.6rem;"
+                data-i18n="join.submitDisabledHint"
+              >
+                {t.join.submitDisabledHint}
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 3: Certificate Illuminated in the Lighthouse Beam -->
+          <div
+            class="certificate-stage"
+            id="certificate-stage"
+            aria-live="polite"
+          >
+            <div class="cert-beam-sweep" aria-hidden="true"></div>
+            <p class="cert-tagline" data-i18n="join.certificateTagline">
+              {t.join.certificateTagline}
+            </p>
+            <div class="cert-preview-frame">
+              <canvas
+                id="cert-preview-canvas"
+                class="cert-preview-canvas"
+                aria-label="Personalized Church of Evolution A4 certificate preview"
+              ></canvas>
+            </div>
+            <div class="cert-actions">
+              <button
+                type="button"
+                id="cert-download-btn"
+                class="btn-primary"
+              >
+                <span data-i18n="join.downloadPdf">{t.join.downloadPdf}</span>
+              </button>
+              <button
+                type="button"
+                id="cert-print-btn"
+                class="btn-secondary"
+              >
+                <span data-i18n="join.printCert">{t.join.printCert}</span>
+              </button>
+              <button
+                type="button"
+                id="cert-reset-btn"
+                class="btn-secondary"
+              >
+                <span data-i18n="join.resetCert">{t.join.resetCert}</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="join-footer-note" data-i18n="join.footerNote">
+            {t.join.footerNote}
+          </p>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           3.6 THE FOUNDER — Dr. Karl Friehs
+           ============================================================== -->
+      <section class="section-padded" id="founder">
+        <div class="container">
+          <p class="eyebrow" data-i18n="founder.eyebrow">{t.founder.eyebrow}</p>
+          <h2 class="section-heading" data-i18n="founder.heading">
+            {t.founder.heading}
+          </h2>
+
+          <div class="founder-grid">
+            <div class="founder-copy">
+              {
+                t.founder.storyParagraphs.map((para, idx) => (
+                  <p data-i18n={`founder.storyParagraphs.${idx}`}>{para}</p>
+                ))
+              }
+              <p class="founder-slogan" data-i18n="founder.slogan">
+                {t.founder.slogan}
+              </p>
+
+              <blockquote class="dobzhansky-card">
+                <p class="dobzhansky-quote" data-i18n="founder.dobzhanskyQuote">
+                  {t.founder.dobzhanskyQuote}
+                </p>
+                <footer class="dobzhansky-meta">
+                  — <span data-i18n="founder.dobzhanskyAuthor">{t.founder.dobzhanskyAuthor}</span>{' '}
+                  <span data-i18n="founder.dobzhanskyNote">{t.founder.dobzhanskyNote}</span>
+                </footer>
+              </blockquote>
+            </div>
+
+            <figure class="founder-portrait-card" style="margin: 0;">
+              <div class="founder-portrait-media">
+                <img
+                  src={`${base}images/founder-karl.webp`}
+                  alt="Church of Evolution original lighthouse and Dao insignia"
+                  width="960"
+                  height="1200"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="founder-portrait-caption">
+                <span data-i18n="founder.portraitCaption">
+                  {t.founder.portraitCaption}
+                </span>
+                <small data-i18n="founder.portraitPlaceholderNote">
+                  {t.founder.portraitPlaceholderNote}
+                </small>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           3.7 FAQ
+           ============================================================== -->
+      <section class="section-padded" id="faq" style="border-top: 1px solid var(--border-subtle);">
+        <div class="container">
+          <p class="eyebrow" data-i18n="faq.eyebrow">{t.faq.eyebrow}</p>
+          <h2 class="section-heading" data-i18n="faq.heading">
+            {t.faq.heading}
+          </h2>
+
+          <div class="faq-list">
+            {
+              t.faq.items.map((item, idx) => (
+                <details class="faq-item" open={idx === 0}>
+                  <summary data-i18n={`faq.items.${idx}.q`}>{item.q}</summary>
+                  <p class="faq-answer" data-i18n={`faq.items.${idx}.a`}>
+                    {item.a}
+                  </p>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================================
+           3.8 MEMBER WALL ("The family is growing")
+           ============================================================== -->
+      <section class="section-padded" id="family" style="border-top: 1px solid var(--border-subtle);">
+        <div class="container">
+          <p class="eyebrow" data-i18n="wall.eyebrow">{t.wall.eyebrow}</p>
+          <h2 class="section-heading" data-i18n="wall.heading">
+            {t.wall.heading}
+          </h2>
+          <p class="section-intro" data-i18n="wall.subtitle">
+            {t.wall.subtitle}
+          </p>
+
+          <div class="wall-layout">
+            <!-- Minimal World Dot Map -->
+            <div class="wall-map-card">
+              <svg
+                class="wall-map-svg"
+                viewBox="0 0 1000 460"
+                role="img"
+                aria-label="World dot map of Church of Evolution members"
+              >
+                <!-- Subtle latitude / longitude grid -->
+                <g stroke="rgba(127, 147, 171, 0.12)" stroke-width="1">
+                  <line x1="0" y1="115" x2="1000" y2="115" />
+                  <line x1="0" y1="230" x2="1000" y2="230" />
+                  <line x1="0" y1="345" x2="1000" y2="345" />
+                  <line x1="250" y1="0" x2="250" y2="460" />
+                  <line x1="500" y1="0" x2="500" y2="460" />
+                  <line x1="750" y1="0" x2="750" y2="460" />
+                </g>
+
+                <!-- Stylized minimalist continent silhouettes -->
+                <g fill="rgba(127, 147, 171, 0.16)" stroke="rgba(127, 147, 171, 0.28)" stroke-width="1">
+                  <!-- North America -->
+                  <path d="M 95 95 L 185 78 L 285 88 L 312 132 L 280 185 L 242 222 L 210 218 L 165 182 L 122 140 Z" />
+                  <!-- South America -->
+                  <path d="M 262 245 L 322 252 L 368 298 L 348 368 L 306 418 L 284 390 L 270 322 L 252 276 Z" />
+                  <!-- Europe -->
+                  <path d="M 455 104 L 520 88 L 580 102 L 588 152 L 535 168 L 486 164 L 460 144 Z" />
+                  <!-- Africa -->
+                  <path d="M 468 182 L 548 176 L 604 216 L 594 294 L 548 366 L 512 362 L 490 294 L 456 238 Z" />
+                  <!-- Asia -->
+                  <path d="M 588 95 L 745 84 L 870 112 L 882 178 L 826 228 L 758 242 L 690 232 L 622 204 L 590 165 Z" />
+                  <!-- Australia -->
+                  <path d="M 792 312 L 866 306 L 896 346 L 876 388 L 814 384 L 784 352 Z" />
+                </g>
+
+                <!-- Dynamic pulsing member lantern dots -->
+                <g id="wall-dots-group"></g>
+              </svg>
+            </div>
+
+            <!-- Growing Member List -->
+            <div class="wall-list-card">
+              <div class="wall-stats-bar">
+                <span class="eyebrow" style="margin: 0;" data-i18n="wall.totalLabel">
+                  {t.wall.totalLabel}
+                </span>
+                <span class="wall-count" id="wall-count">0041</span>
+              </div>
+              <ul class="wall-list" id="wall-list"></ul>
+            </div>
+          </div>
+
+          <div class="wall-gdpr-bar">
+            <span data-i18n="wall.demoNote">{t.wall.demoNote}</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span id="gdpr-delete-status" style="color: var(--beam);"></span>
+              <button
+                type="button"
+                id="gdpr-delete-btn"
+                class="btn-danger-ghost"
+                style="display: none;"
+                data-i18n="wall.deleteButton"
+              >
+                {t.wall.deleteButton}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================
+         Footer
+         ================================================================ -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img
+            src={`${base}images/coe-logo.svg`}
+            alt="Church of Evolution logo"
+            width="175"
+            height="90"
+            loading="lazy"
+          />
+          <p class="footer-refrain" data-i18n="footer.refrain">
+            {t.footer.refrain}
+          </p>
+          <p style="margin: 0; color: var(--cream-muted); font-size: 0.9rem;" data-i18n="footer.slogan">
+            {t.footer.slogan}
+          </p>
+          <p style="margin: 0; color: var(--sea-blue); font-size: 0.84rem;" data-i18n="footer.artProject">
+            {t.footer.artProject}
+          </p>
+        </div>
+
+        <div class="footer-meta">
+          <div>
+            <span data-i18n="footer.contactLabel">{t.footer.contactLabel}</span>:{' '}
+            <a href="mailto:church.of.evolution@posteo.de">
+              church.of.evolution@posteo.de
+            </a>
+          </div>
+          <button
+            type="button"
+            class="link-btn"
+            data-open-privacy
+            data-i18n="footer.privacyButton"
+          >
+            {t.footer.privacyButton}
+          </button>
+          <span>© 2023–present Church of Evolution · Dr. Karl Friehs</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================================================================
+         GDPR Privacy Modal
+         ================================================================ -->
+    <dialog class="privacy-modal" id="privacy-dialog" aria-labelledby="privacy-title">
+      <h2 id="privacy-title" style="margin-bottom: 1rem;" data-i18n="privacy.title">
+        {t.privacy.title}
+      </h2>
+      {
+        t.privacy.body.map((p, idx) => (
+          <p
+            style="color: var(--cream-muted); font-weight: 300; font-size: 0.95rem;"
+            data-i18n={`privacy.body.${idx}`}
+          >
+            {p}
+          </p>
+        ))
+      }
+      <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+        <button
+          type="button"
+          id="privacy-close-btn"
+          class="btn-secondary"
+          data-i18n="privacy.close"
+        >
+          {t.privacy.close}
+        </button>
+      </div>
+    </dialog>
+
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

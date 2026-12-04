@@ -1,0 +1,188 @@
+import { translations, type Lang } from '../i18n/translations';
+import { initHeroScene } from './hero-scene';
+import { initScrollStory } from './scroll-story';
+import { initJoinAndWall } from './join-and-wall';
+
+function getNestedValue(obj: unknown, path: string): string {
+  const parts = path.split('.');
+  let current: unknown = obj;
+  for (const part of parts) {
+    if (current == null || typeof current !== 'object') return '';
+    current = (current as Record<string, unknown>)[part];
+  }
+  return typeof current === 'string' ? current : '';
+}
+
+function formatYearCounter(progress: number, stageIndex: number, lang: Lang): string {
+  const stages = translations[lang].story.stages;
+  if (stageIndex === 4 && progress > 0.92) {
+    return stages[4].yearDisplay;
+  }
+  if (progress <= 0.02) {
+    return stages[0].yearDisplay;
+  }
+
+  // Smooth exponential interpolation backwards in time across stages 0 -> 1 -> 2 -> 3
+  // Stage stops in progress [0, 0.25, 0.50, 0.75, 1.0]
+  const p = Math.min(progress / 0.75, 1);
+  let years = 0;
+
+  if (p < 1 / 3) {
+    const local = p * 3;
+    years = Math.round(local * 6_000_000);
+  } else if (p < 2 / 3) {
+    const local = (p - 1 / 3) * 3;
+    years = Math.round(6_000_000 + local * (370_000_000 - 6_000_000));
+  } else {
+    const local = (p - 2 / 3) * 3;
+    years = Math.round(370_000_000 + local * (4_000_000_000 - 370_000_000));
+  }
+
+  if (lang === 'de') {
+    if (years >= 1_000_000_000) {
+      return `Vor ${(years / 1_000_000_000).toFixed(2).replace('.', ',')} Mrd. Jahren`;
+    }
+    if (years >= 1_000_000) {
+      return `Vor ${Math.round(years / 1_000_000)} Mio. Jahren`;
+    }
+    return `Vor ${years.toLocaleString('de-DE')} Jahren`;
+  }
+
+  if (years >= 1_000_000_000) {
+    return `${(years / 1_000_000_000).toFixed(2)} billion years ago`;
+  }
+  if (years >= 1_000_000) {
+    return `${Math.round(years / 1_000_000)} million years ago`;
+  }
+  return `${years.toLocaleString('en-US')} years ago`;
+}
+
+export function bootApp(): void {
+  const baseUrl = document.body.dataset.baseUrl || '/';
+  const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+
+  // Detect initial language from URL (?lang=de) or localStorage, defaulting to English
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = params.get('lang');
+  let storedLang: string | null = null;
+  try {
+    storedLang = localStorage.getItem('coe_lang');
+  } catch {
+    // ignore
+  }
+  let currentLang: Lang =
+    urlLang === 'de' || urlLang === 'en'
+      ? urlLang
+      : storedLang === 'de'
+        ? 'de'
+        : 'en';
+
+  const header = document.getElementById('site-header');
+  const langButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.lang-btn'));
+
+  // Sticky header scroll state
+  const updateHeader = () => {
+    header?.classList.toggle('is-scrolled', window.scrollY > 32);
+  };
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  updateHeader();
+
+  // Hero follow-the-light arrow jump
+  document.getElementById('hero-follow-btn')?.addEventListener('click', () => {
+    document.getElementById('journey')?.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // Privacy modal wiring
+  const privacyDialog = document.getElementById('privacy-dialog') as HTMLDialogElement | null;
+  document.querySelectorAll('[data-open-privacy]').forEach((btn) => {
+    btn.addEventListener('click', () => privacyDialog?.showModal());
+  });
+  document.getElementById('privacy-close-btn')?.addEventListener('click', () => {
+    privacyDialog?.close();
+  });
+  privacyDialog?.addEventListener('click', (e) => {
+    if (e.target === privacyDialog) privacyDialog.close();
+  });
+
+  // Initialize Three.js Hero
+  initHeroScene();
+
+  // Initialize GSAP + Three.js Scroll Story
+  const stageImages = [
+    `${base}images/stage-1-human.webp`,
+    `${base}images/stage-2-ancestor.webp`,
+    `${base}images/stage-3-tetrapod.webp`,
+    `${base}images/stage-4-cell.webp`,
+    `${base}images/stage-5-tree-of-life.webp`,
+  ];
+
+  const storyController = initScrollStory(stageImages, (progress, stageIndex) =>
+    formatYearCounter(progress, stageIndex, currentLang),
+  );
+
+  // Initialize Join Ceremony, PDF Generator, and Member Wall
+  const joinController = initJoinAndWall(() => currentLang, base);
+
+  // Language switcher engine
+  const applyLanguage = (lang: Lang) => {
+    currentLang = lang;
+    const dict = translations[lang];
+
+    document.documentElement.lang = lang;
+    document.title = dict.meta.title;
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', dict.meta.description);
+
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+      const key = el.dataset.i18n;
+      if (!key) return;
+      const val = getNestedValue(dict, key);
+      if (val) el.textContent = val;
+    });
+
+    document.querySelectorAll<HTMLInputElement>('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.dataset.i18nPlaceholder;
+      if (!key) return;
+      const val = getNestedValue(dict, key);
+      if (val) el.placeholder = val;
+    });
+
+    document.querySelectorAll<HTMLImageElement>('[data-i18n-alt]').forEach((el) => {
+      const key = el.dataset.i18nAlt;
+      if (!key) return;
+      const val = getNestedValue(dict, key);
+      if (val) el.alt = val;
+    });
+
+    langButtons.forEach((btn) => {
+      const isMatch = btn.dataset.lang === lang;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+
+    try {
+      localStorage.setItem('coe_lang', lang);
+    } catch {
+      // ignore
+    }
+
+    storyController.refreshLanguage();
+    joinController.rerenderForLanguage();
+  };
+
+  langButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextLang = btn.dataset.lang as Lang | undefined;
+      if (nextLang === 'en' || nextLang === 'de') {
+        applyLanguage(nextLang);
+      }
+    });
+  });
+
+  if (currentLang !== 'en') {
+    applyLanguage(currentLang);
+  }
+}
+
+bootApp();
