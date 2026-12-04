@@ -86,13 +86,49 @@ export function initScrollStory(
   // Preload only the first stage immediately (performance requirement)
   loadTexture(0);
 
-  // Lazy-load remaining stages as user approaches
+  // 4-Layer "One Family" Tree of Life parallax textures (for final stage)
+  const baseUrl = document.body.dataset.baseUrl || '/';
+  const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const treeUrls = [
+    `${base}images/tree-layer-1-bg.webp`,
+    `${base}images/tree-layer-2-branches.webp`,
+    `${base}images/tree-layer-3-mid.webp`,
+    `${base}images/tree-layer-4-fg.webp`,
+  ];
+  const treeTextures: (THREE.Texture | null)[] = [null, null, null, null];
+  let treeLoadedCount = 0;
+
+  const loadTreeLayers = () => {
+    treeUrls.forEach((url, idx) => {
+      if (treeTextures[idx]) return;
+      const tex = loader.load(url, () => {
+        treeLoadedCount++;
+        if (treeLoadedCount >= 4) {
+          uniforms.uTreeBg.value = treeTextures[0];
+          uniforms.uTreeBranches.value = treeTextures[1];
+          uniforms.uTreeMid.value = treeTextures[2];
+          uniforms.uTreeFg.value = treeTextures[3];
+          uniforms.uTreeReady.value = 1.0;
+          renderFrame();
+        }
+      });
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      treeTextures[idx] = tex;
+    });
+  };
+
+  // Lazy-load remaining stages + 4 Tree of Life layers as user approaches
   const preloadObserver = new IntersectionObserver(
     (entries) => {
       if (entries[0]?.isIntersecting) {
         for (let i = 1; i < totalStages; i++) {
           loadTexture(i);
         }
+        loadTreeLayers();
         preloadObserver.disconnect();
       }
     },
@@ -109,6 +145,14 @@ export function initScrollStory(
     uMix: { value: 0 },
     uTime: { value: 0 },
     uStageProgress: { value: 0 },
+    uIsToTree: { value: 0 },
+    uTreeReady: { value: 0 },
+    uTreeBg: { value: textures[0] },
+    uTreeBranches: { value: textures[0] },
+    uTreeMid: { value: textures[0] },
+    uTreeFg: { value: textures[0] },
+    uMouse: { value: new THREE.Vector2(0, 0) },
+    uMouseFg: { value: new THREE.Vector2(0, 0) },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -131,6 +175,14 @@ export function initScrollStory(
       uniform float uMix;
       uniform float uTime;
       uniform float uStageProgress;
+      uniform float uIsToTree;
+      uniform float uTreeReady;
+      uniform sampler2D uTreeBg;
+      uniform sampler2D uTreeBranches;
+      uniform sampler2D uTreeMid;
+      uniform sampler2D uTreeFg;
+      uniform vec2 uMouse;
+      uniform vec2 uMouseFg;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -147,14 +199,71 @@ export function initScrollStory(
         );
       }
 
-      vec2 coverUv(vec2 uv, float imgAspect, float viewAspect, float zoom) {
+      vec2 coverUvShift(vec2 uv, float imgAspect, float viewAspect, float zoom, vec2 shift) {
         vec2 centered = (uv - 0.5) / zoom;
         if (viewAspect > imgAspect) {
           centered.y *= imgAspect / viewAspect;
         } else {
           centered.x *= viewAspect / imgAspect;
         }
-        return clamp(centered + 0.5, 0.001, 0.999);
+        return clamp(centered + 0.5 + shift, 0.001, 0.999);
+      }
+
+      vec3 screenBlend(vec3 dst, vec3 src) {
+        return 1.0 - (1.0 - dst) * (1.0 - src);
+      }
+
+      vec3 sampleTreeParallax(vec2 uv, float revealT) {
+        float treeAsp = 16.0 / 9.0;
+        float pull = 1.0 - revealT; // 1 at start of reveal -> 0 when fully settled
+
+        // Subtle living breathing motion (works on touch/mobile too)
+        vec2 breathMid = vec2(sin(uTime * 0.45) * 0.004, cos(uTime * 0.38) * 0.003);
+        vec2 breathFg = vec2(cos(uTime * 0.52) * 0.007, sin(uTime * 0.44) * 0.005);
+
+        // 4 distinct depth parallax speeds + camera pull-back zoom
+        vec2 uvBg = coverUvShift(
+          uv,
+          treeAsp,
+          uViewportAspect,
+          1.04 + pull * 0.06,
+          uMouse * vec2(-0.010, 0.007) + vec2(0.0, pull * 0.015)
+        );
+        vec2 uvBranches = coverUvShift(
+          uv,
+          treeAsp,
+          uViewportAspect,
+          1.06 + pull * 0.12,
+          uMouse * vec2(-0.028, 0.018) + vec2(0.0, pull * 0.035)
+        );
+        vec2 uvMid = coverUvShift(
+          uv,
+          treeAsp,
+          uViewportAspect,
+          1.085 + pull * 0.19,
+          uMouse * vec2(-0.056, 0.035) + breathMid + vec2(0.0, pull * 0.06)
+        );
+        vec2 uvFg = coverUvShift(
+          uv,
+          treeAsp,
+          uViewportAspect,
+          1.115 + pull * 0.27,
+          uMouseFg * vec2(-0.096, 0.058) + breathFg + vec2(0.0, pull * 0.09)
+        );
+
+        vec3 bg = texture2D(uTreeBg, uvBg).rgb;
+        vec3 branches = texture2D(uTreeBranches, uvBranches).rgb;
+        vec3 mid = texture2D(uTreeMid, uvMid).rgb;
+        vec3 fg = texture2D(uTreeFg, uvFg).rgb;
+
+        // Progressive upward golden illumination from bottom origin seed during reveal
+        float reach = smoothstep(-0.15, 0.85, revealT * 1.25 - (uv.y * 0.65));
+        float speciesReach = smoothstep(0.15, 0.98, revealT * 1.18 - (uv.y * 0.45));
+
+        vec3 comp = screenBlend(bg, branches * reach);
+        comp = screenBlend(comp, mid * speciesReach);
+        comp = screenBlend(comp, fg * speciesReach);
+        return comp;
       }
 
       void main() {
@@ -170,11 +279,13 @@ export function initScrollStory(
         float zoomFrom = 1.02 + t * 0.08;
         float zoomTo = 1.10 - t * 0.08;
 
-        vec2 uvFrom = coverUv(vUv + disp, uAspectFrom, uViewportAspect, zoomFrom);
-        vec2 uvTo = coverUv(vUv - disp * 0.8, uAspectTo, uViewportAspect, zoomTo);
+        vec2 uvFrom = coverUvShift(vUv + disp, uAspectFrom, uViewportAspect, zoomFrom, vec2(0.0));
+        vec2 uvTo = coverUvShift(vUv - disp * 0.8, uAspectTo, uViewportAspect, zoomTo, vec2(0.0));
 
-        vec4 colFrom = texture2D(uTexFrom, uvFrom);
-        vec4 colTo = texture2D(uTexTo, uvTo);
+        vec3 colFrom = texture2D(uTexFrom, uvFrom).rgb;
+        vec3 colTo = (uIsToTree > 0.5 && uTreeReady > 0.5)
+          ? sampleTreeParallax(vUv - disp * 0.45, t)
+          : texture2D(uTexTo, uvTo).rgb;
 
         // Directional golden lighthouse beam sweep across the frame during morph
         float beamSweepPos = mix(1.35, -0.35, t);
@@ -182,7 +293,7 @@ export function initScrollStory(
         float wipeMask = smoothstep(beamSweepPos - 0.32, beamSweepPos + 0.32, vUv.x + (n - 0.5) * 0.18);
         float blendFactor = mix(t, 1.0 - wipeMask, 0.45 * transitionEnergy);
 
-        vec3 color = mix(colFrom.rgb, colTo.rgb, clamp(blendFactor, 0.0, 1.0));
+        vec3 color = mix(colFrom, colTo, clamp(blendFactor, 0.0, 1.0));
 
         // Add warm golden lighthouse shimmer (#f2c230) along the transition edge
         vec3 gold = vec3(0.949, 0.761, 0.188);
@@ -244,6 +355,10 @@ export function initScrollStory(
     uniforms.uAspectTo.value = textureAspects[toIdx];
     uniforms.uMix.value = localMix;
     uniforms.uStageProgress.value = currentProgress;
+    uniforms.uIsToTree.value = toIdx === totalStages - 1 ? 1.0 : 0.0;
+    if (toIdx === totalStages - 1) {
+      loadTreeLayers();
+    }
 
     const nearestIdx = Math.min(totalStages - 1, Math.round(exactStage));
     activeStageIdx = nearestIdx;
@@ -338,7 +453,23 @@ export function initScrollStory(
     });
   }
 
-  // Subtle ambient animation tick when in viewport
+  // Mouse tracking for 4-layer Tree of Life parallax
+  const mouseTarget = { x: 0, y: 0 };
+  const mouseCurrent = { x: 0, y: 0 };
+  const mouseFg = { x: 0, y: 0 };
+
+  if (!isMobile) {
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        mouseTarget.x = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseTarget.y = -(e.clientY / window.innerHeight - 0.5) * 2;
+      },
+      { passive: true },
+    );
+  }
+
+  // Subtle ambient animation tick + smooth mouse parallax damping when in viewport
   let inView = false;
   const viewObs = new IntersectionObserver(
     (entries) => {
@@ -352,6 +483,14 @@ export function initScrollStory(
   const tick = () => {
     requestAnimationFrame(tick);
     if (!inView) return;
+
+    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.055;
+    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.055;
+    mouseFg.x += (mouseTarget.x - mouseFg.x) * 0.028;
+    mouseFg.y += (mouseTarget.y - mouseFg.y) * 0.028;
+
+    uniforms.uMouse.value.set(mouseCurrent.x, mouseCurrent.y);
+    uniforms.uMouseFg.value.set(mouseFg.x, mouseFg.y);
     uniforms.uTime.value = clock.getElapsedTime();
     renderFrame();
   };
