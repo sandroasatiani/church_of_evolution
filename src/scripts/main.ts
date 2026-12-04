@@ -16,7 +16,7 @@ function getNestedValue(obj: unknown, path: string): string {
 function formatYearCounter(progress: number, stageIndex: number, lang: Lang): string {
   const stages = translations[lang].story.stages;
   const lastIdx = stages.length - 1;
-  if (stageIndex === lastIdx && progress > 0.94) {
+  if (stageIndex === lastIdx) {
     return stages[lastIdx].yearDisplay;
   }
   if (progress <= 0.015) {

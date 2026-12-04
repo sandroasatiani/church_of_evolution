@@ -146,6 +146,7 @@ export function initScrollStory(
     uTime: { value: 0 },
     uStageProgress: { value: 0 },
     uIsToTree: { value: 0 },
+    uTreePhase: { value: 0 },
     uTreeReady: { value: 0 },
     uTreeBg: { value: textures[0] },
     uTreeBranches: { value: textures[0] },
@@ -176,6 +177,7 @@ export function initScrollStory(
       uniform float uTime;
       uniform float uStageProgress;
       uniform float uIsToTree;
+      uniform float uTreePhase;
       uniform float uTreeReady;
       uniform sampler2D uTreeBg;
       uniform sampler2D uTreeBranches;
@@ -213,42 +215,43 @@ export function initScrollStory(
         return 1.0 - (1.0 - dst) * (1.0 - src);
       }
 
-      vec3 sampleTreeParallax(vec2 uv, float revealT) {
+      vec3 sampleTreeParallax(vec2 uv, float phase) {
         float treeAsp = 16.0 / 9.0;
-        float pull = 1.0 - revealT; // 1 at start of reveal -> 0 when fully settled
+        // Continuous slow 3D pull-back & vertical drift across the entire Tree of Life hold
+        float pull = 1.0 - phase;
 
         // Subtle living breathing motion (works on touch/mobile too)
         vec2 breathMid = vec2(sin(uTime * 0.45) * 0.004, cos(uTime * 0.38) * 0.003);
         vec2 breathFg = vec2(cos(uTime * 0.52) * 0.007, sin(uTime * 0.44) * 0.005);
 
-        // 4 distinct depth parallax speeds + camera pull-back zoom
+        // 4 distinct depth parallax speeds driven by BOTH scroll phase & mouse movement
         vec2 uvBg = coverUvShift(
           uv,
           treeAsp,
           uViewportAspect,
-          1.04 + pull * 0.06,
-          uMouse * vec2(-0.010, 0.007) + vec2(0.0, pull * 0.015)
+          1.03 + pull * 0.05,
+          uMouse * vec2(-0.010, 0.007) + vec2(0.0, (phase - 0.5) * -0.012)
         );
         vec2 uvBranches = coverUvShift(
           uv,
           treeAsp,
           uViewportAspect,
-          1.06 + pull * 0.12,
-          uMouse * vec2(-0.028, 0.018) + vec2(0.0, pull * 0.035)
+          1.05 + pull * 0.11,
+          uMouse * vec2(-0.028, 0.018) + vec2(0.0, (phase - 0.5) * -0.032)
         );
         vec2 uvMid = coverUvShift(
           uv,
           treeAsp,
           uViewportAspect,
-          1.085 + pull * 0.19,
-          uMouse * vec2(-0.056, 0.035) + breathMid + vec2(0.0, pull * 0.06)
+          1.07 + pull * 0.19,
+          uMouse * vec2(-0.058, 0.036) + breathMid + vec2(0.0, (phase - 0.5) * -0.062)
         );
         vec2 uvFg = coverUvShift(
           uv,
           treeAsp,
           uViewportAspect,
-          1.115 + pull * 0.27,
-          uMouseFg * vec2(-0.096, 0.058) + breathFg + vec2(0.0, pull * 0.09)
+          1.10 + pull * 0.28,
+          uMouseFg * vec2(-0.100, 0.060) + breathFg + vec2(0.0, (phase - 0.5) * -0.098)
         );
 
         vec3 bg = texture2D(uTreeBg, uvBg).rgb;
@@ -256,13 +259,18 @@ export function initScrollStory(
         vec3 mid = texture2D(uTreeMid, uvMid).rgb;
         vec3 fg = texture2D(uTreeFg, uvFg).rgb;
 
-        // Progressive upward golden illumination from bottom origin seed during reveal
-        float reach = smoothstep(-0.15, 0.85, revealT * 1.25 - (uv.y * 0.65));
-        float speciesReach = smoothstep(0.15, 0.98, revealT * 1.18 - (uv.y * 0.45));
+        // Layer-by-layer progressive reveal as the user scrolls through the finale:
+        // Beat 1 (0.00 -> 0.34): Golden branches light up upward from the bottom origin drop
+        float branchAlpha = smoothstep(0.00, 0.34, phase * 1.15 - uv.y * 0.26);
+        // Beat 2 (0.28 -> 0.56): Lower & middle ancestors emerge in 3D depth
+        float midAlpha = smoothstep(0.28, 0.56, phase);
+        // Beat 3 (0.50 -> 0.76): Upper crown cousins (oak, blackbird, humans, spores) emerge in foreground
+        float fgAlpha = smoothstep(0.50, 0.76, phase);
+        // Beat 4 (0.76 -> 1.00): Hold & breathe — all 4 layers stay 100% visible with ongoing mouse + scroll parallax
 
-        vec3 comp = screenBlend(bg, branches * reach);
-        comp = screenBlend(comp, mid * speciesReach);
-        comp = screenBlend(comp, fg * speciesReach);
+        vec3 comp = screenBlend(bg, branches * branchAlpha);
+        comp = screenBlend(comp, mid * midAlpha);
+        comp = screenBlend(comp, fg * fgAlpha);
         return comp;
       }
 
@@ -284,7 +292,7 @@ export function initScrollStory(
 
         vec3 colFrom = texture2D(uTexFrom, uvFrom).rgb;
         vec3 colTo = (uIsToTree > 0.5 && uTreeReady > 0.5)
-          ? sampleTreeParallax(vUv - disp * 0.45, t)
+          ? sampleTreeParallax(vUv - disp * 0.35, uTreePhase)
           : texture2D(uTexTo, uvTo).rgb;
 
         // Directional golden lighthouse beam sweep across the frame during morph
@@ -334,17 +342,49 @@ export function initScrollStory(
     railEl.style.bottom = `${bottomOffset}px`;
   };
 
+  // Dedicate 0.00 -> 0.74 to stages 0..11 (Today -> 4B Protocell)
+  // and 0.74 -> 1.00 (~290vh) to the 4-layer Tree of Life progressive reveal + hold
+  const PRE_TREE_END = 0.74;
+  const preTreeTransitions = Math.max(1, totalStages - 2);
+
   let currentProgress = 0;
   let activeStageIdx = 0;
 
   const updateUI = (progress: number) => {
     currentProgress = Math.max(0, Math.min(1, progress));
 
-    // Smooth 1:1 photorealistic WebGL morph across all stages
-    const exactStage = currentProgress * totalTransitions;
-    const fromIdx = Math.min(Math.floor(exactStage), totalTransitions - 1);
-    const toIdx = Math.min(fromIdx + 1, totalStages - 1);
-    const localMix = exactStage - fromIdx;
+    let fromIdx = 0;
+    let toIdx = 1;
+    let localMix = 0;
+    let pipMix = 0;
+    let nearestIdx = 0;
+    let yearProgress = 0;
+
+    if (currentProgress <= PRE_TREE_END) {
+      const preNorm = currentProgress / PRE_TREE_END;
+      const exactStage = preNorm * preTreeTransitions;
+      fromIdx = Math.min(Math.floor(exactStage), preTreeTransitions - 1);
+      toIdx = Math.min(fromIdx + 1, totalStages - 2);
+      localMix = exactStage - fromIdx;
+      pipMix = localMix;
+      nearestIdx = Math.min(totalStages - 2, Math.round(exactStage));
+      yearProgress = exactStage / totalTransitions;
+      uniforms.uIsToTree.value = 0.0;
+      uniforms.uTreePhase.value = 0.0;
+    } else {
+      const treePhase = (currentProgress - PRE_TREE_END) / (1 - PRE_TREE_END);
+      fromIdx = totalStages - 2;
+      toIdx = totalStages - 1;
+      // Smoothly cross-morph from 4B Protocell into the Tree of Life during the first 24% of the finale
+      localMix = Math.min(1, treePhase / 0.24);
+      // Timeline dot glides to Tree of Life pip across the 3 layer beats (0.0 -> 0.76), then holds at 1.0
+      pipMix = Math.min(1, treePhase / 0.76);
+      nearestIdx = treePhase >= 0.16 ? totalStages - 1 : totalStages - 2;
+      yearProgress = (fromIdx + pipMix) / totalTransitions;
+      uniforms.uIsToTree.value = 1.0;
+      uniforms.uTreePhase.value = treePhase;
+      loadTreeLayers();
+    }
 
     loadTexture(fromIdx);
     loadTexture(toIdx);
@@ -355,12 +395,7 @@ export function initScrollStory(
     uniforms.uAspectTo.value = textureAspects[toIdx];
     uniforms.uMix.value = localMix;
     uniforms.uStageProgress.value = currentProgress;
-    uniforms.uIsToTree.value = toIdx === totalStages - 1 ? 1.0 : 0.0;
-    if (toIdx === totalStages - 1) {
-      loadTreeLayers();
-    }
 
-    const nearestIdx = Math.min(totalStages - 1, Math.round(exactStage));
     activeStageIdx = nearestIdx;
 
     captionCards.forEach((card, i) => {
@@ -382,19 +417,19 @@ export function initScrollStory(
         const rTo = pipTo.getBoundingClientRect();
         const yFrom = rFrom.top + rFrom.height / 2 - railRect.top;
         const yTo = rTo.top + rTo.height / 2 - railRect.top;
-        const exactY = yFrom + (yTo - yFrom) * localMix;
+        const exactY = yFrom + (yTo - yFrom) * pipMix;
         const px = `${exactY.toFixed(2)}px`;
         if (railFillEl) railFillEl.style.height = px;
         if (glowDotEl) glowDotEl.style.top = px;
       }
     } else {
-      const pct = `${(currentProgress * 100).toFixed(2)}%`;
+      const pct = `${(yearProgress * 100).toFixed(2)}%`;
       if (railFillEl) railFillEl.style.height = pct;
       if (glowDotEl) glowDotEl.style.top = pct;
     }
 
     if (yearCounterEl) {
-      yearCounterEl.textContent = getLocalizedYear(currentProgress, nearestIdx);
+      yearCounterEl.textContent = getLocalizedYear(yearProgress, nearestIdx);
     }
 
     renderFrame();
@@ -404,8 +439,8 @@ export function initScrollStory(
     renderer.render(scene, camera);
   };
 
-  // GSAP ScrollTrigger pin & scrub across all 13 stages
-  const scrollLength = isMobile ? '+=650%' : '+=880%';
+  // GSAP ScrollTrigger pin & scrub across all 13 stages + extended finale hold
+  const scrollLength = isMobile ? '+=820%' : '+=1120%';
   const st = ScrollTrigger.create({
     trigger: section,
     start: 'top top',
@@ -421,7 +456,10 @@ export function initScrollStory(
   // Jump helper for timeline clicks, keyboard navigation, and beam arrow
   const jumpToStage = (stageIndex: number) => {
     const clamped = Math.max(0, Math.min(totalStages - 1, stageIndex));
-    const targetProgress = clamped / totalTransitions;
+    const targetProgress =
+      clamped < totalStages - 1
+        ? (clamped / preTreeTransitions) * PRE_TREE_END
+        : PRE_TREE_END + (1 - PRE_TREE_END) * 0.84;
     const targetScrollY = st.start + (st.end - st.start) * targetProgress;
     window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
   };
