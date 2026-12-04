@@ -9,12 +9,18 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   : `${import.meta.env.BASE_URL}/`;
 
 const reducedStageImages = [
-  `${base}images/stage-1-human.webp`,
-  `${base}images/stage-australopithecus.webp`,
-  `${base}images/stage-2-ancestor.webp`,
-  `${base}images/stage-mammal.webp`,
-  `${base}images/stage-3-tetrapod.webp`,
-  `${base}images/stage-4-cell.webp`,
+  `${base}images/journey-01-human.webp`,
+  `${base}images/journey-02-erectus.webp`,
+  `${base}images/journey-03-australopithecus.webp`,
+  `${base}images/journey-04-chimp.webp`,
+  `${base}images/journey-05-primate.webp`,
+  `${base}images/journey-06-mammal.webp`,
+  `${base}images/journey-07-reptile.webp`,
+  `${base}images/journey-08-tetrapod.webp`,
+  `${base}images/journey-09-fish.webp`,
+  `${base}images/journey-10-worm.webp`,
+  `${base}images/journey-11-eukaryote.webp`,
+  `${base}images/journey-12-protocell.webp`,
   `${base}images/stage-5-tree-of-life.webp`,
 ];
 
@@ -46,7 +52,7 @@ const faithImages = [
 
     <!-- Preload hero & first stage only (Performance requirement) -->
     <link rel="preload" as="image" href={`${base}images/hero-lighthouse.webp`} fetchpriority="high" />
-    <link rel="preload" as="image" href={`${base}images/stage-1-human.webp`} />
+    <link rel="preload" as="image" href={`${base}images/journey-01-human.webp`} />
 
     <!-- Google Fonts: Noto Sans variable weights 300–700 (supports EN, DE, KA) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

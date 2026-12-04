@@ -108,14 +108,20 @@ export function bootApp(): void {
   // Initialize Three.js Hero
   initHeroScene();
 
-  // Initialize GSAP + Three.js Scroll Story (7 unique photorealistic stages)
+  // Initialize GSAP + Three.js Scroll Story (all 13 photorealistic storyboard stages + Tree of Life)
   const stageImages = [
-    `${base}images/stage-1-human.webp`,
-    `${base}images/stage-australopithecus.webp`,
-    `${base}images/stage-2-ancestor.webp`,
-    `${base}images/stage-mammal.webp`,
-    `${base}images/stage-3-tetrapod.webp`,
-    `${base}images/stage-4-cell.webp`,
+    `${base}images/journey-01-human.webp`,
+    `${base}images/journey-02-erectus.webp`,
+    `${base}images/journey-03-australopithecus.webp`,
+    `${base}images/journey-04-chimp.webp`,
+    `${base}images/journey-05-primate.webp`,
+    `${base}images/journey-06-mammal.webp`,
+    `${base}images/journey-07-reptile.webp`,
+    `${base}images/journey-08-tetrapod.webp`,
+    `${base}images/journey-09-fish.webp`,
+    `${base}images/journey-10-worm.webp`,
+    `${base}images/journey-11-eukaryote.webp`,
+    `${base}images/journey-12-protocell.webp`,
     `${base}images/stage-5-tree-of-life.webp`,
   ];
 

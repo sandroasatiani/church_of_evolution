@@ -249,8 +249,8 @@ export function initScrollStory(
     renderer.render(scene, camera);
   };
 
-  // GSAP ScrollTrigger pin & scrub across all stages
-  const scrollLength = isMobile ? '+=500%' : '+=660%';
+  // GSAP ScrollTrigger pin & scrub across all 13 stages
+  const scrollLength = isMobile ? '+=650%' : '+=880%';
   const st = ScrollTrigger.create({
     trigger: section,
     start: 'top top',

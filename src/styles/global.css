@@ -282,7 +282,23 @@ h4 {
   inset: -4%;
   z-index: 1;
   overflow: hidden;
-  will-change: transform;
+  will-change: transform, opacity;
+  transition: opacity 0.8s ease;
+}
+
+.hero.is-3d-ready .hero-bg-layer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background:
+    linear-gradient(90deg, rgba(10, 15, 28, 0.72) 0%, rgba(10, 15, 28, 0.32) 45%, transparent 78%),
+    linear-gradient(180deg, rgba(10, 15, 28, 0.35) 0%, transparent 25%, rgba(13, 19, 32, 0.92) 100%);
+  pointer-events: none;
 }
 
 .hero-photo {
@@ -291,17 +307,6 @@ h4 {
   object-fit: cover;
   object-position: 62% 45%;
   filter: brightness(0.84) contrast(1.06);
-}
-
-.hero-vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background:
-    radial-gradient(ellipse 75% 75% at 72% 42%, rgba(242, 194, 48, 0.07), rgba(13, 19, 32, 0.62) 65%, rgba(13, 19, 32, 0.94) 100%),
-    linear-gradient(90deg, rgba(13, 19, 32, 0.88) 0%, rgba(13, 19, 32, 0.56) 48%, rgba(13, 19, 32, 0.25) 100%),
-    linear-gradient(180deg, rgba(13, 19, 32, 0.45) 0%, transparent 25%, rgba(13, 19, 32, 0.95) 100%);
-  pointer-events: none;
 }
 
 .hero-canvas {
@@ -552,7 +557,7 @@ h4 {
   line-height: 1.58;
 }
 
-.story-caption-card[data-stage-index='6'] .story-caption-copy {
+.story-caption-card[data-stage-index='12'] .story-caption-copy {
   color: var(--beam);
   font-weight: 600;
   font-size: clamp(1.25rem, 2.2vw, 1.65rem);
@@ -587,7 +592,7 @@ h4 {
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-end;
-  height: min(56vh, 420px);
+  height: min(64vh, 490px);
   padding-right: 18px;
 }
 
