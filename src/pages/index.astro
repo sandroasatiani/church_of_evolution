@@ -1,16 +1,21 @@
 ---
 import '../styles/global.css';
 import { translations } from '../i18n/translations';
+import WorldMap from '../components/WorldMap.astro';
 
 const t = translations.en;
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const stageImages = [
+const reducedStageImages = [
+  `${base}images/stage-1-human.webp`,
   `${base}images/stage-1-human.webp`,
   `${base}images/stage-2-ancestor.webp`,
+  `${base}images/stage-2-ancestor.webp`,
   `${base}images/stage-3-tetrapod.webp`,
+  `${base}images/stage-3-tetrapod.webp`,
+  `${base}images/stage-4-cell.webp`,
   `${base}images/stage-4-cell.webp`,
   `${base}images/stage-5-tree-of-life.webp`,
 ];
@@ -192,6 +197,45 @@ const faithImages = [
           ></canvas>
           <div class="story-scrim" aria-hidden="true"></div>
 
+          <!-- Continuous 9-stage anatomical evolutionary morph overlay -->
+          <svg
+            class="evo-morph-svg"
+            viewBox="0 0 800 800"
+            aria-hidden="true"
+          >
+            <defs>
+              <radialGradient id="evo-beam-grad">
+                <stop offset="0%" stop-color="#f2c230" stop-opacity="0.24" />
+                <stop offset="55%" stop-color="#f2c230" stop-opacity="0.06" />
+                <stop offset="100%" stop-color="#f2c230" stop-opacity="0" />
+              </radialGradient>
+              <filter id="evo-line-glow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#f2c230" flood-opacity="0.55" />
+              </filter>
+            </defs>
+            <circle id="evo-morph-beam" cx="435" cy="420" r="320" fill="url(#evo-beam-grad)" />
+            <line
+              id="evo-ground-line"
+              x1="140"
+              y1="702"
+              x2="660"
+              y2="702"
+              stroke="#7f93ab"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              opacity="0.52"
+            />
+            <g
+              id="evo-morph-fig"
+              stroke="#ece4d2"
+              stroke-width="3.6"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              filter="url(#evo-line-glow)"
+            ></g>
+          </svg>
+
           <!-- Top HUD: Year Counter -->
           <div class="story-hud-top">
             <span class="story-hud-kicker" data-i18n="story.sectionLabel">
@@ -300,7 +344,7 @@ const faithImages = [
             t.story.stages.map((stage, idx) => (
               <article class="story-reduced-card">
                 <img
-                  src={stageImages[idx]}
+                  src={reducedStageImages[idx]}
                   alt={stage.alt}
                   data-i18n-alt={`story.stages.${idx}.alt`}
                   loading="lazy"
@@ -676,43 +720,9 @@ const faithImages = [
           </p>
 
           <div class="wall-layout">
-            <!-- Minimal World Dot Map -->
+            <!-- Realistic Natural Earth 110m World Map -->
             <div class="wall-map-card">
-              <svg
-                class="wall-map-svg"
-                viewBox="0 0 1000 460"
-                role="img"
-                aria-label="World dot map of Church of Evolution members"
-              >
-                <!-- Subtle latitude / longitude grid -->
-                <g stroke="rgba(127, 147, 171, 0.12)" stroke-width="1">
-                  <line x1="0" y1="115" x2="1000" y2="115" />
-                  <line x1="0" y1="230" x2="1000" y2="230" />
-                  <line x1="0" y1="345" x2="1000" y2="345" />
-                  <line x1="250" y1="0" x2="250" y2="460" />
-                  <line x1="500" y1="0" x2="500" y2="460" />
-                  <line x1="750" y1="0" x2="750" y2="460" />
-                </g>
-
-                <!-- Stylized minimalist continent silhouettes -->
-                <g fill="rgba(127, 147, 171, 0.16)" stroke="rgba(127, 147, 171, 0.28)" stroke-width="1">
-                  <!-- North America -->
-                  <path d="M 95 95 L 185 78 L 285 88 L 312 132 L 280 185 L 242 222 L 210 218 L 165 182 L 122 140 Z" />
-                  <!-- South America -->
-                  <path d="M 262 245 L 322 252 L 368 298 L 348 368 L 306 418 L 284 390 L 270 322 L 252 276 Z" />
-                  <!-- Europe -->
-                  <path d="M 455 104 L 520 88 L 580 102 L 588 152 L 535 168 L 486 164 L 460 144 Z" />
-                  <!-- Africa -->
-                  <path d="M 468 182 L 548 176 L 604 216 L 594 294 L 548 366 L 512 362 L 490 294 L 456 238 Z" />
-                  <!-- Asia -->
-                  <path d="M 588 95 L 745 84 L 870 112 L 882 178 L 826 228 L 758 242 L 690 232 L 622 204 L 590 165 Z" />
-                  <!-- Australia -->
-                  <path d="M 792 312 L 866 306 L 896 346 L 876 388 L 814 384 L 784 352 Z" />
-                </g>
-
-                <!-- Dynamic pulsing member lantern dots -->
-                <g id="wall-dots-group"></g>
-              </svg>
+              <WorldMap />
             </div>
 
             <!-- Growing Member List -->

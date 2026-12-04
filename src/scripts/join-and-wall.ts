@@ -26,8 +26,8 @@ const SEED_MEMBERS: MemberEntry[] = [
     region: 'Bielefeld, Germany',
     descendantNumber: 1,
     dateISO: '2023-02-12T12:00:00Z',
-    x: 515,
-    y: 138,
+    x: 518.6,
+    y: 98.5,
   },
   {
     id: 'seed-2',
@@ -35,8 +35,8 @@ const SEED_MEMBERS: MemberEntry[] = [
     region: 'Berlin, Germany',
     descendantNumber: 14,
     dateISO: '2024-04-19T12:00:00Z',
-    x: 528,
-    y: 134,
+    x: 529.1,
+    y: 97.1,
   },
   {
     id: 'seed-3',
@@ -44,8 +44,8 @@ const SEED_MEMBERS: MemberEntry[] = [
     region: 'Tbilisi, Georgia',
     descendantNumber: 21,
     dateISO: '2024-09-03T12:00:00Z',
-    x: 608,
-    y: 174,
+    x: 603.4,
+    y: 127.9,
   },
   {
     id: 'seed-4',
@@ -53,8 +53,8 @@ const SEED_MEMBERS: MemberEntry[] = [
     region: 'Edinburgh, UK',
     descendantNumber: 27,
     dateISO: '2025-02-12T12:00:00Z',
-    x: 478,
-    y: 122,
+    x: 493.2,
+    y: 87.6,
   },
   {
     id: 'seed-5',
@@ -62,8 +62,8 @@ const SEED_MEMBERS: MemberEntry[] = [
     region: 'Kyoto, Japan',
     descendantNumber: 33,
     dateISO: '2025-06-11T12:00:00Z',
-    x: 846,
-    y: 185,
+    x: 822.2,
+    y: 147.5,
   },
   {
     id: 'seed-6',
@@ -71,8 +71,8 @@ const SEED_MEMBERS: MemberEntry[] = [
     region: 'Buenos Aires, Argentina',
     descendantNumber: 38,
     dateISO: '2025-11-04T12:00:00Z',
-    x: 325,
-    y: 365,
+    x: 361.2,
+    y: 351.3,
   },
   {
     id: 'seed-7',
@@ -80,39 +80,60 @@ const SEED_MEMBERS: MemberEntry[] = [
     region: 'Teutoburg Forest',
     descendantNumber: 41,
     dateISO: '2026-02-12T12:00:00Z',
-    x: 512,
-    y: 143,
+    x: 519.3,
+    y: 98.8,
   },
 ];
 
 function guessMapCoordinates(region: string): { x: number; y: number } {
   const r = region.toLowerCase();
-  if (r.includes('germany') || r.includes('deutschland') || r.includes('berlin') || r.includes('bielefeld') || r.includes('munich')) {
-    return { x: 518 + (Math.random() - 0.5) * 20, y: 138 + (Math.random() - 0.5) * 14 };
+  if (r.includes('bielefeld')) return { x: 518.6, y: 98.5 };
+  if (r.includes('berlin')) return { x: 529.1, y: 97.1 };
+  if (r.includes('germany') || r.includes('deutschland') || r.includes('munich') || r.includes('hamburg')) {
+    return { x: 521 + (Math.random() - 0.5) * 14, y: 102 + (Math.random() - 0.5) * 10 };
   }
-  if (r.includes('georgia') || r.includes('tbilisi')) {
-    return { x: 608, y: 174 };
+  if (r.includes('georgia') || r.includes('tbilisi') || r.includes('batumi')) {
+    return { x: 603.4, y: 127.9 };
   }
-  if (r.includes('uk') || r.includes('london') || r.includes('france') || r.includes('paris') || r.includes('europe')) {
-    return { x: 492 + (Math.random() - 0.5) * 26, y: 148 + (Math.random() - 0.5) * 20 };
+  if (r.includes('london') || r.includes('uk') || r.includes('britain') || r.includes('england')) {
+    return { x: 499.7, y: 99.9 };
   }
-  if (r.includes('usa') || r.includes('new york') || r.includes('california') || r.includes('canada')) {
-    return { x: 245 + (Math.random() - 0.5) * 70, y: 165 + (Math.random() - 0.5) * 30 };
+  if (r.includes('paris') || r.includes('france') || r.includes('europe')) {
+    return { x: 505.2, y: 107.4 };
   }
-  if (r.includes('japan') || r.includes('tokyo') || r.includes('korea') || r.includes('asia')) {
-    return { x: 830 + (Math.random() - 0.5) * 40, y: 185 + (Math.random() - 0.5) * 30 };
+  if (r.includes('new york') || r.includes('boston') || r.includes('usa') || r.includes('canada')) {
+    return { x: 328.4 + (Math.random() - 0.5) * 24, y: 130.8 + (Math.random() - 0.5) * 14 };
   }
-  if (r.includes('australia') || r.includes('sydney')) {
-    return { x: 855, y: 355 };
+  if (r.includes('california') || r.includes('san francisco') || r.includes('los angeles')) {
+    return { x: 212.6, y: 139.4 };
   }
-  // Gentle hash-based fallback across inhabited latitudes
+  if (r.includes('japan') || r.includes('tokyo') || r.includes('kyoto')) {
+    return { x: 830.7, y: 145.5 };
+  }
+  if (r.includes('australia') || r.includes('sydney') || r.includes('melbourne')) {
+    return { x: 860.3, y: 349.2 };
+  }
+  if (r.includes('africa') || r.includes('cape town')) {
+    return { x: 543.9, y: 349.3 };
+  }
+  // Gentle hash-based fallback across inhabited continents
+  const hubs = [
+    { x: 518.6, y: 98.5 },
+    { x: 328.4, y: 130.8 },
+    { x: 603.4, y: 127.9 },
+    { x: 830.7, y: 145.5 },
+    { x: 361.2, y: 351.3 },
+    { x: 543.9, y: 349.3 },
+    { x: 860.3, y: 349.2 },
+  ];
   let hash = 0;
   for (let i = 0; i < region.length; i++) {
     hash = (hash * 31 + region.charCodeAt(i)) % 997;
   }
+  const hub = hubs[hash % hubs.length];
   return {
-    x: 180 + (hash % 680),
-    y: 120 + ((hash * 7) % 210),
+    x: hub.x + ((hash % 17) - 8) * 1.4,
+    y: hub.y + (((hash * 3) % 15) - 7) * 1.2,
   };
 }
 

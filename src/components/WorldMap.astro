@@ -1,0 +1,88 @@
+---
+import { geoNaturalEarth1, geoPath, geoGraticule10 } from 'd3-geo';
+import { feature, mesh } from 'topojson-client';
+import type { Topology, GeometryCollection } from 'topojson-specification';
+import countriesAtlas from 'world-atlas/countries-110m.json';
+
+const topology = countriesAtlas as unknown as Topology<{
+  countries: GeometryCollection;
+  land: GeometryCollection;
+}>;
+
+const projection = geoNaturalEarth1().fitExtent(
+  [
+    [14, 14],
+    [986, 486],
+  ],
+  { type: 'Sphere' },
+);
+
+const pathGenerator = geoPath(projection);
+
+const spherePath = pathGenerator({ type: 'Sphere' }) || '';
+const graticulePath = pathGenerator(geoGraticule10()) || '';
+const landFeature = feature(topology, topology.objects.land);
+const landPath = pathGenerator(landFeature) || '';
+const bordersMesh = mesh(topology, topology.objects.countries, (a, b) => a !== b);
+const bordersPath = pathGenerator(bordersMesh) || '';
+---
+
+<svg
+  class="wall-map-svg"
+  viewBox="0 0 1000 500"
+  role="img"
+  aria-label="World map of Church of Evolution members"
+>
+  <defs>
+    <radialGradient id="ocean-glow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#18243d" stop-opacity="0.95" />
+      <stop offset="72%" stop-color="#0f1729" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#0a101d" stop-opacity="1" />
+    </radialGradient>
+    <linearGradient id="land-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#273652" />
+      <stop offset="100%" stop-color="#1b263c" />
+    </linearGradient>
+    <filter id="coast-glow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#7f93ab" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <!-- Ocean globe sphere -->
+  <path
+    d={spherePath}
+    fill="url(#ocean-glow)"
+    stroke="rgba(127, 147, 171, 0.28)"
+    stroke-width="1.2"
+  />
+
+  <!-- Geographic latitude/longitude graticule -->
+  <path
+    d={graticulePath}
+    fill="none"
+    stroke="rgba(127, 147, 171, 0.1)"
+    stroke-width="0.7"
+  />
+
+  <!-- Real Natural Earth 110m landmasses & coastlines -->
+  <path
+    d={landPath}
+    fill="url(#land-fill)"
+    stroke="rgba(127, 147, 171, 0.52)"
+    stroke-width="0.85"
+    stroke-linejoin="round"
+    filter="url(#coast-glow)"
+  />
+
+  <!-- Subtle country borders -->
+  <path
+    d={bordersPath}
+    fill="none"
+    stroke="rgba(127, 147, 171, 0.22)"
+    stroke-width="0.55"
+    stroke-linejoin="round"
+  />
+
+  <!-- Dynamic pulsing member lantern dots -->
+  <g id="wall-dots-group"></g>
+</svg>

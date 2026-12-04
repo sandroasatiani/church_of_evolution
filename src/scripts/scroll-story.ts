@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createEvoMorphController } from './evo-morph';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,18 +14,21 @@ export interface StoryStageMeta {
 
 /**
  * 3.2 The Journey Back in Time
- * Apple-style pinned scroll-scrubbed experience driven by GSAP ScrollTrigger
- * and a custom Three.js WebGL shader that morphs smoothly between the 5
- * photorealistic stages with a volumetric golden light sweep, organic mist
- * displacement, and subtle camera depth dolly.
+ * Apple-style pinned scroll-scrubbed experience driven by GSAP ScrollTrigger:
+ * - Custom Three.js WebGL shader smoothly morphing across the photorealistic anchor backdrops
+ * - Continuous 9-stage anatomical SVG contour morph (inspired by coe_evo1_morph_test_1.html)
+ *   interpolating pixel-by-pixel from Homo sapiens → Homo erectus → Australopithecus →
+ *   Chimpanzee-like ancestor → Early mammal → Tiktaalik → Cambrian chordate → First Cell → Tree of Life.
  */
 export function initScrollStory(
-  stageImages: string[],
+  backdropImages: string[],
+  totalNarrativeStages: number,
   getLocalizedYear: (progress: number, stageIndex: number) => string,
 ): { refreshLanguage: () => void } {
   const section = document.getElementById('journey');
   const wrapper = document.getElementById('story-stage-wrapper');
   const canvas = document.getElementById('story-webgl-canvas') as HTMLCanvasElement | null;
+  const morphGroup = document.getElementById('evo-morph-fig') as SVGGElement | null;
   const yearCounterEl = document.getElementById('story-year-counter');
   const railFillEl = document.getElementById('timeline-rail-fill');
   const glowDotEl = document.getElementById('timeline-glow-dot');
@@ -41,9 +45,27 @@ export function initScrollStory(
     return { refreshLanguage: () => {} };
   }
 
-  const totalStages = stageImages.length; // 5 stages -> 4 transitions
-  const totalTransitions = totalStages - 1;
+  const morphController = createEvoMorphController(morphGroup);
+
+  const totalBackdrops = backdropImages.length; // 5 photorealistic anchor backdrops
+  const backdropTransitions = totalBackdrops - 1;
+  const narrativeTransitions = Math.max(1, totalNarrativeStages - 1); // 9 stages -> 8 transitions
   const isMobile = window.innerWidth < 768;
+
+  // Map 9 narrative stage indices [0..8] onto continuous backdrop position [0..4]
+  // 0:Human(0.0), 1:Erectus(0.32), 2:Australo(0.68), 3:Ape(1.0), 4:Mammal(1.5),
+  // 5:Tiktaalik(2.0), 6:Chordate(2.5), 7:Cell(3.0), 8:Tree(4.0)
+  const backdropStops = [0.0, 0.32, 0.68, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
+
+  const getBackdropPos = (progress: number): number => {
+    const exactStage = progress * narrativeTransitions;
+    const i0 = Math.min(Math.floor(exactStage), narrativeTransitions - 1);
+    const i1 = Math.min(i0 + 1, narrativeTransitions);
+    const localT = exactStage - i0;
+    const b0 = backdropStops[i0] ?? (i0 / narrativeTransitions) * backdropTransitions;
+    const b1 = backdropStops[i1] ?? (i1 / narrativeTransitions) * backdropTransitions;
+    return b0 + (b1 - b0) * localT;
+  };
 
   // Set up Three.js WebGL renderer
   let renderer: THREE.WebGLRenderer;
@@ -64,14 +86,14 @@ export function initScrollStory(
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
   camera.position.z = 1;
 
-  // Load stage textures: preload Stage 1 immediately, lazy-load Stages 2–5
+  // Load backdrop textures: preload Stage 1 immediately, lazy-load Stages 2–5
   const loader = new THREE.TextureLoader();
-  const textures: (THREE.Texture | null)[] = new Array(totalStages).fill(null);
-  const textureAspects: number[] = new Array(totalStages).fill(16 / 9);
+  const textures: (THREE.Texture | null)[] = new Array(totalBackdrops).fill(null);
+  const textureAspects: number[] = new Array(totalBackdrops).fill(16 / 9);
 
   const loadTexture = (index: number) => {
     if (textures[index]) return;
-    const tex = loader.load(stageImages[index], (loaded) => {
+    const tex = loader.load(backdropImages[index], (loaded) => {
       if (loaded.image && loaded.image.width && loaded.image.height) {
         textureAspects[index] = loaded.image.width / loaded.image.height;
       }
@@ -86,11 +108,11 @@ export function initScrollStory(
   // Preload only the first stage immediately (performance requirement)
   loadTexture(0);
 
-  // Lazy-load remaining stages as user approaches or shortly after load
+  // Lazy-load remaining stages as user approaches
   const preloadObserver = new IntersectionObserver(
     (entries) => {
       if (entries[0]?.isIntersecting) {
-        for (let i = 1; i < totalStages; i++) {
+        for (let i = 1; i < totalBackdrops; i++) {
           loadTexture(i);
         }
         preloadObserver.disconnect();
@@ -205,12 +227,16 @@ export function initScrollStory(
 
   const updateUI = (progress: number) => {
     currentProgress = Math.max(0, Math.min(1, progress));
-    const exactStage = currentProgress * totalTransitions;
-    const fromIdx = Math.min(Math.floor(exactStage), totalTransitions - 1);
-    const toIdx = Math.min(fromIdx + 1, totalStages - 1);
-    const localMix = exactStage - fromIdx;
 
-    // Ensure needed textures are loaded
+    // 1. Update continuous 9-stage anatomical SVG morph
+    morphController.update(currentProgress);
+
+    // 2. Update photorealistic WebGL backdrop cross-morph
+    const bgPos = getBackdropPos(currentProgress);
+    const fromIdx = Math.min(Math.floor(bgPos), backdropTransitions - 1);
+    const toIdx = Math.min(fromIdx + 1, totalBackdrops - 1);
+    const localMix = bgPos - fromIdx;
+
     loadTexture(fromIdx);
     loadTexture(toIdx);
 
@@ -221,8 +247,9 @@ export function initScrollStory(
     uniforms.uMix.value = localMix;
     uniforms.uStageProgress.value = currentProgress;
 
-    // Active narrative stage
-    const nearestIdx = Math.min(totalStages - 1, Math.round(exactStage));
+    // 3. Active narrative stage (0..8)
+    const exactNarrative = currentProgress * narrativeTransitions;
+    const nearestIdx = Math.min(totalNarrativeStages - 1, Math.round(exactNarrative));
     activeStageIdx = nearestIdx;
 
     captionCards.forEach((card, i) => {
@@ -249,14 +276,14 @@ export function initScrollStory(
     renderer.render(scene, camera);
   };
 
-  // GSAP ScrollTrigger pin & scrub
-  const scrollLength = isMobile ? '+=320%' : '+=420%';
+  // GSAP ScrollTrigger pin & scrub — unhurried pacing across all 9 evolutionary stages
+  const scrollLength = isMobile ? '+=500%' : '+=660%';
   const st = ScrollTrigger.create({
     trigger: section,
     start: 'top top',
     end: scrollLength,
     pin: wrapper,
-    scrub: 0.55,
+    scrub: 0.45,
     anticipatePin: 1,
     onUpdate: (self) => {
       updateUI(self.progress);
@@ -265,8 +292,8 @@ export function initScrollStory(
 
   // Jump helper for timeline clicks, keyboard navigation, and beam arrow
   const jumpToStage = (stageIndex: number) => {
-    const clamped = Math.max(0, Math.min(totalStages - 1, stageIndex));
-    const targetProgress = clamped / totalTransitions;
+    const clamped = Math.max(0, Math.min(totalNarrativeStages - 1, stageIndex));
+    const targetProgress = clamped / narrativeTransitions;
     const targetScrollY = st.start + (st.end - st.start) * targetProgress;
     window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
   };
@@ -276,7 +303,7 @@ export function initScrollStory(
     btn.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        const next = Math.min(totalStages - 1, idx + 1);
+        const next = Math.min(totalNarrativeStages - 1, idx + 1);
         timelineStops[next]?.focus();
         jumpToStage(next);
       } else if (e.key === 'ArrowUp') {
@@ -290,7 +317,7 @@ export function initScrollStory(
 
   if (nextStageBtn) {
     nextStageBtn.addEventListener('click', () => {
-      if (activeStageIdx < totalStages - 1) {
+      if (activeStageIdx < totalNarrativeStages - 1) {
         jumpToStage(activeStageIdx + 1);
       } else {
         document.getElementById('faith')?.scrollIntoView({ behavior: 'smooth' });

@@ -15,35 +15,33 @@ function getNestedValue(obj: unknown, path: string): string {
 
 function formatYearCounter(progress: number, stageIndex: number, lang: Lang): string {
   const stages = translations[lang].story.stages;
-  if (stageIndex === 4 && progress > 0.92) {
-    return stages[4].yearDisplay;
+  const lastIdx = stages.length - 1;
+  if (stageIndex === lastIdx && progress > 0.94) {
+    return stages[lastIdx].yearDisplay;
   }
-  if (progress <= 0.02) {
+  if (progress <= 0.015) {
     return stages[0].yearDisplay;
   }
 
-  // Smooth exponential interpolation backwards in time across stages 0 -> 1 -> 2 -> 3
-  // Stage stops in progress [0, 0.25, 0.50, 0.75, 1.0]
-  const p = Math.min(progress / 0.75, 1);
-  let years = 0;
-
-  if (p < 1 / 3) {
-    const local = p * 3;
-    years = Math.round(local * 6_000_000);
-  } else if (p < 2 / 3) {
-    const local = (p - 1 / 3) * 3;
-    years = Math.round(6_000_000 + local * (370_000_000 - 6_000_000));
-  } else {
-    const local = (p - 2 / 3) * 3;
-    years = Math.round(370_000_000 + local * (4_000_000_000 - 370_000_000));
-  }
+  // Piecewise interpolation across all 9 evolutionary milestones
+  const segs = stages.length - 1;
+  const exact = progress * segs;
+  const i0 = Math.min(Math.floor(exact), segs - 1);
+  const i1 = Math.min(i0 + 1, segs);
+  const localT = exact - i0;
+  const y0 = stages[i0].yearNumber;
+  const y1 = stages[i1].yearNumber;
+  const years = Math.round(y0 + (y1 - y0) * localT);
 
   if (lang === 'de') {
     if (years >= 1_000_000_000) {
       return `Vor ${(years / 1_000_000_000).toFixed(2).replace('.', ',')} Mrd. Jahren`;
     }
-    if (years >= 1_000_000) {
+    if (years >= 10_000_000) {
       return `Vor ${Math.round(years / 1_000_000)} Mio. Jahren`;
+    }
+    if (years >= 1_000_000) {
+      return `Vor ${(years / 1_000_000).toFixed(1).replace('.', ',')} Mio. Jahren`;
     }
     return `Vor ${years.toLocaleString('de-DE')} Jahren`;
   }
@@ -51,8 +49,11 @@ function formatYearCounter(progress: number, stageIndex: number, lang: Lang): st
   if (years >= 1_000_000_000) {
     return `${(years / 1_000_000_000).toFixed(2)} billion years ago`;
   }
-  if (years >= 1_000_000) {
+  if (years >= 10_000_000) {
     return `${Math.round(years / 1_000_000)} million years ago`;
+  }
+  if (years >= 1_000_000) {
+    return `${(years / 1_000_000).toFixed(1)} million years ago`;
   }
   return `${years.toLocaleString('en-US')} years ago`;
 }
@@ -116,8 +117,10 @@ export function bootApp(): void {
     `${base}images/stage-5-tree-of-life.webp`,
   ];
 
-  const storyController = initScrollStory(stageImages, (progress, stageIndex) =>
-    formatYearCounter(progress, stageIndex, currentLang),
+  const storyController = initScrollStory(
+    stageImages,
+    translations.en.story.stages.length,
+    (progress, stageIndex) => formatYearCounter(progress, stageIndex, currentLang),
   );
 
   // Initialize Join Ceremony, PDF Generator, and Member Wall
