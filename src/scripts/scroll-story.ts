@@ -200,6 +200,29 @@ export function initScrollStory(
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
   scene.add(plane);
 
+  const railEl = railFillEl?.parentElement as HTMLElement | null;
+  const trackWrapEl = railEl?.parentElement as HTMLElement | null;
+  const stopPips = timelineStops.map((btn) =>
+    btn.querySelector<HTMLElement>('.timeline-stop-pip'),
+  );
+
+  // Sync rail endpoints and compute exact pixel Y of each pip center so the glow dot lands dead-center
+  const syncRailGeometry = () => {
+    if (!railEl || !trackWrapEl || stopPips.length < 2) return;
+    const wrapRect = trackWrapEl.getBoundingClientRect();
+    const firstPip = stopPips[0];
+    const lastPip = stopPips[stopPips.length - 1];
+    if (!firstPip || !lastPip || wrapRect.height <= 0) return;
+
+    const firstRect = firstPip.getBoundingClientRect();
+    const lastRect = lastPip.getBoundingClientRect();
+    const topOffset = firstRect.top + firstRect.height / 2 - wrapRect.top;
+    const bottomOffset = wrapRect.bottom - (lastRect.top + lastRect.height / 2);
+
+    railEl.style.top = `${topOffset}px`;
+    railEl.style.bottom = `${bottomOffset}px`;
+  };
+
   let currentProgress = 0;
   let activeStageIdx = 0;
 
@@ -234,9 +257,26 @@ export function initScrollStory(
       btn.setAttribute('aria-current', i === nearestIdx ? 'step' : 'false');
     });
 
-    const pct = `${(currentProgress * 100).toFixed(2)}%`;
-    if (railFillEl) railFillEl.style.height = pct;
-    if (glowDotEl) glowDotEl.style.top = pct;
+    // Position glow dot & rail fill by interpolating exact DOM pip centers
+    const pipFrom = stopPips[fromIdx];
+    const pipTo = stopPips[toIdx];
+    if (railEl && pipFrom && pipTo) {
+      const railRect = railEl.getBoundingClientRect();
+      if (railRect.height > 0) {
+        const rFrom = pipFrom.getBoundingClientRect();
+        const rTo = pipTo.getBoundingClientRect();
+        const yFrom = rFrom.top + rFrom.height / 2 - railRect.top;
+        const yTo = rTo.top + rTo.height / 2 - railRect.top;
+        const exactY = yFrom + (yTo - yFrom) * localMix;
+        const px = `${exactY.toFixed(2)}px`;
+        if (railFillEl) railFillEl.style.height = px;
+        if (glowDotEl) glowDotEl.style.top = px;
+      }
+    } else {
+      const pct = `${(currentProgress * 100).toFixed(2)}%`;
+      if (railFillEl) railFillEl.style.height = pct;
+      if (glowDotEl) glowDotEl.style.top = pct;
+    }
 
     if (yearCounterEl) {
       yearCounterEl.textContent = getLocalizedYear(currentProgress, nearestIdx);
@@ -322,13 +362,15 @@ export function initScrollStory(
     () => {
       renderer.setSize(wrapper.clientWidth, wrapper.clientHeight, false);
       uniforms.uViewportAspect.value = wrapper.clientWidth / Math.max(wrapper.clientHeight, 1);
+      syncRailGeometry();
       ScrollTrigger.refresh();
-      renderFrame();
+      updateUI(currentProgress);
     },
     { passive: true },
   );
 
   // Initial draw
+  syncRailGeometry();
   updateUI(0);
 
   return {

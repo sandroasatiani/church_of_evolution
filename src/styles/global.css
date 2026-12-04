@@ -599,8 +599,8 @@ h4 {
 .timeline-rail {
   position: absolute;
   right: 5px;
-  top: 6px;
-  bottom: 6px;
+  top: 11px;
+  bottom: 11px;
   width: 2px;
   background: rgba(127, 147, 171, 0.3);
   border-radius: 2px;
@@ -618,28 +618,31 @@ h4 {
 
 .timeline-glow-dot {
   position: absolute;
-  right: 0;
+  left: 50%;
   top: 0%;
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: var(--beam);
   box-shadow: 0 0 14px var(--beam), 0 0 28px rgba(242, 194, 48, 0.65);
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: none;
+  z-index: 2;
 }
 
 .timeline-stop {
   position: relative;
   display: inline-flex;
   align-items: center;
+  height: 22px;
   gap: 0.65rem;
   background: transparent;
   border: 0;
-  padding: 0.2rem 0;
+  padding: 0;
   color: var(--sea-blue);
   font-family: var(--font-sans);
   font-size: 0.74rem;
+  line-height: 1;
   font-weight: 400;
   cursor: pointer;
   transition: color 0.25s ease;
@@ -654,6 +657,8 @@ h4 {
 .timeline-stop-pip {
   position: absolute;
   right: -16px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 8px;
   height: 8px;
   border-radius: 50%;
