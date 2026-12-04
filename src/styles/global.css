@@ -282,7 +282,13 @@ h4 {
   inset: -4%;
   z-index: 1;
   overflow: hidden;
-  will-change: transform;
+  will-change: transform, opacity;
+  transition: opacity 0.9s ease;
+}
+
+.hero.is-3d-ready .hero-bg-layer {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hero-photo {
