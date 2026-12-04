@@ -10,12 +10,10 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 
 const reducedStageImages = [
   `${base}images/stage-1-human.webp`,
-  `${base}images/stage-1-human.webp`,
+  `${base}images/stage-australopithecus.webp`,
   `${base}images/stage-2-ancestor.webp`,
-  `${base}images/stage-2-ancestor.webp`,
+  `${base}images/stage-mammal.webp`,
   `${base}images/stage-3-tetrapod.webp`,
-  `${base}images/stage-3-tetrapod.webp`,
-  `${base}images/stage-4-cell.webp`,
   `${base}images/stage-4-cell.webp`,
   `${base}images/stage-5-tree-of-life.webp`,
 ];
@@ -196,45 +194,6 @@ const faithImages = [
             aria-hidden="true"
           ></canvas>
           <div class="story-scrim" aria-hidden="true"></div>
-
-          <!-- Continuous 9-stage anatomical evolutionary morph overlay -->
-          <svg
-            class="evo-morph-svg"
-            viewBox="0 0 800 800"
-            aria-hidden="true"
-          >
-            <defs>
-              <radialGradient id="evo-beam-grad">
-                <stop offset="0%" stop-color="#f2c230" stop-opacity="0.24" />
-                <stop offset="55%" stop-color="#f2c230" stop-opacity="0.06" />
-                <stop offset="100%" stop-color="#f2c230" stop-opacity="0" />
-              </radialGradient>
-              <filter id="evo-line-glow" x="-15%" y="-15%" width="130%" height="130%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#f2c230" flood-opacity="0.55" />
-              </filter>
-            </defs>
-            <circle id="evo-morph-beam" cx="435" cy="420" r="320" fill="url(#evo-beam-grad)" />
-            <line
-              id="evo-ground-line"
-              x1="140"
-              y1="702"
-              x2="660"
-              y2="702"
-              stroke="#7f93ab"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              opacity="0.52"
-            />
-            <g
-              id="evo-morph-fig"
-              stroke="#ece4d2"
-              stroke-width="3.6"
-              fill="none"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              filter="url(#evo-line-glow)"
-            ></g>
-          </svg>
 
           <!-- Top HUD: Year Counter -->
           <div class="story-hud-top">

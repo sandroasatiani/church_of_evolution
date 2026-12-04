@@ -108,19 +108,19 @@ export function bootApp(): void {
   // Initialize Three.js Hero
   initHeroScene();
 
-  // Initialize GSAP + Three.js Scroll Story
+  // Initialize GSAP + Three.js Scroll Story (7 unique photorealistic stages)
   const stageImages = [
     `${base}images/stage-1-human.webp`,
+    `${base}images/stage-australopithecus.webp`,
     `${base}images/stage-2-ancestor.webp`,
+    `${base}images/stage-mammal.webp`,
     `${base}images/stage-3-tetrapod.webp`,
     `${base}images/stage-4-cell.webp`,
     `${base}images/stage-5-tree-of-life.webp`,
   ];
 
-  const storyController = initScrollStory(
-    stageImages,
-    translations.en.story.stages.length,
-    (progress, stageIndex) => formatYearCounter(progress, stageIndex, currentLang),
+  const storyController = initScrollStory(stageImages, (progress, stageIndex) =>
+    formatYearCounter(progress, stageIndex, currentLang),
   );
 
   // Initialize Join Ceremony, PDF Generator, and Member Wall

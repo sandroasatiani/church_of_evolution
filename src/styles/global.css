@@ -478,30 +478,8 @@ h4 {
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(13, 19, 32, 0.72) 0%, rgba(13, 19, 32, 0.16) 28%, rgba(13, 19, 32, 0.22) 65%, rgba(13, 19, 32, 0.88) 100%),
-    linear-gradient(90deg, rgba(13, 19, 32, 0.84) 0%, rgba(13, 19, 32, 0.3) 55%, rgba(13, 19, 32, 0.45) 100%);
-}
-
-/* Continuous 9-stage luminous anatomical morph overlay */
-.evo-morph-svg {
-  position: absolute;
-  top: 50%;
-  left: 56%;
-  transform: translate(-50%, -50%);
-  width: min(64vh, 66vw);
-  height: min(64vh, 66vw);
-  z-index: 3;
-  pointer-events: none;
-  opacity: 0.92;
-}
-
-@media (max-width: 960px) {
-  .evo-morph-svg {
-    left: 50%;
-    top: 44%;
-    width: min(52vh, 84vw);
-    height: min(52vh, 84vw);
-  }
+    linear-gradient(180deg, rgba(13, 19, 32, 0.72) 0%, rgba(13, 19, 32, 0.12) 28%, rgba(13, 19, 32, 0.18) 65%, rgba(13, 19, 32, 0.88) 100%),
+    linear-gradient(90deg, rgba(13, 19, 32, 0.82) 0%, rgba(13, 19, 32, 0.25) 55%, rgba(13, 19, 32, 0.45) 100%);
 }
 
 /* Top year counter HUD */
@@ -574,7 +552,7 @@ h4 {
   line-height: 1.58;
 }
 
-.story-caption-card[data-stage-index='8'] .story-caption-copy {
+.story-caption-card[data-stage-index='6'] .story-caption-copy {
   color: var(--beam);
   font-weight: 600;
   font-size: clamp(1.25rem, 2.2vw, 1.65rem);
