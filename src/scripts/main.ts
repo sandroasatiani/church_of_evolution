@@ -58,6 +58,64 @@ function formatYearCounter(progress: number, stageIndex: number, lang: Lang): st
   return `${years.toLocaleString('en-US')} years ago`;
 }
 
+function initFaithVideos(): void {
+  const containers = Array.from(document.querySelectorAll<HTMLElement>('.faith-media'));
+  const entries = containers
+    .map((container) => ({
+      container,
+      video: container.querySelector<HTMLVideoElement>('.faith-video'),
+      playBtn: container.querySelector<HTMLButtonElement>('.faith-play-btn'),
+    }))
+    .filter(
+      (item): item is { container: HTMLElement; video: HTMLVideoElement; playBtn: HTMLButtonElement } =>
+        Boolean(item.video && item.playBtn),
+    );
+
+  const pauseOthers = (current: HTMLVideoElement) => {
+    for (const item of entries) {
+      if (item.video !== current && !item.video.paused) {
+        item.video.pause();
+        item.container.classList.remove('is-playing');
+      }
+    }
+  };
+
+  const startPlayback = (video: HTMLVideoElement) => {
+    pauseOthers(video);
+    if (video.ended || (video.duration && video.currentTime >= video.duration - 0.05)) {
+      video.currentTime = 0;
+    }
+    void video.play().catch(() => {});
+  };
+
+  for (const { container, video, playBtn } of entries) {
+    playBtn.addEventListener('click', () => startPlayback(video));
+
+    video.addEventListener('click', () => {
+      if (video.paused || video.ended) {
+        startPlayback(video);
+      } else {
+        video.pause();
+      }
+    });
+
+    video.addEventListener('play', () => {
+      container.classList.add('is-playing');
+      container.classList.remove('is-ended');
+    });
+
+    video.addEventListener('pause', () => {
+      container.classList.remove('is-playing');
+    });
+
+    video.addEventListener('ended', () => {
+      // Leave currentTime intact so the video freezes cleanly on its last frame
+      container.classList.remove('is-playing');
+      container.classList.add('is-ended');
+    });
+  }
+}
+
 export function bootApp(): void {
   const baseUrl = document.body.dataset.baseUrl || '/';
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
@@ -131,6 +189,9 @@ export function bootApp(): void {
 
   // Initialize Join Ceremony, PDF Generator, and Member Wall
   const joinController = initJoinAndWall(() => currentLang, base);
+
+  // Initialize Our Faith video players
+  initFaithVideos();
 
   // Language switcher engine
   const applyLanguage = (lang: Lang) => {

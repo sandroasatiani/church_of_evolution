@@ -30,6 +30,13 @@ const faithImages = [
   `${base}images/faith-ethics.webp`,
   `${base}images/faith-ritual.webp`,
 ];
+
+const faithVideos = [
+  `${base}videos/faith-01.mp4`,
+  `${base}videos/faith-02.mp4`,
+  `${base}videos/faith-03.mp4`,
+  `${base}videos/faith-04.mp4`,
+];
 ---
 
 <!doctype html>
@@ -343,14 +350,30 @@ const faithImages = [
               t.faith.blocks.map((block, idx) => (
                 <article class="faith-card">
                   <div class="faith-media">
-                    <img
-                      src={faithImages[idx]}
-                      alt={block.alt}
-                      data-i18n-alt={`faith.blocks.${idx}.alt`}
-                      width="1200"
-                      height="675"
-                      loading="lazy"
-                    />
+                    <video
+                      class="faith-video"
+                      src={faithVideos[idx]}
+                      poster={faithImages[idx]}
+                      playsinline
+                      preload="metadata"
+                      aria-label={block.alt}
+                    ></video>
+                    <button
+                      type="button"
+                      class="faith-play-btn"
+                      aria-label={`Play ${block.title}`}
+                    >
+                      <svg
+                        class="faith-play-icon"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5.5v13l11-6.5z" />
+                      </svg>
+                    </button>
                   </div>
                   <div class="faith-body">
                     <span
