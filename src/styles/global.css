@@ -1464,6 +1464,20 @@ h4 {
   color: var(--sea-blue);
 }
 
+.footer-credit {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  margin-top: 0.25rem;
+}
+
+.footer-credit a {
+  color: var(--beam);
+}
+
+.footer-credit a:hover {
+  text-decoration: underline;
+}
+
 .link-btn {
   background: transparent;
   border: 0;

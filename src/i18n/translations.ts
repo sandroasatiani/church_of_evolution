@@ -130,6 +130,8 @@ export interface TranslationContent {
     artProject: string;
     contactLabel: string;
     privacyButton: string;
+    creditPrefix: string;
+    creditSuffix: string;
   };
 }
 
@@ -445,6 +447,8 @@ export const translations: Record<Lang, TranslationContent> = {
       artProject: 'An art project by Dr. Karl Friehs. Joining is free and symbolic.',
       contactLabel: 'Contact',
       privacyButton: 'Privacy & GDPR',
+      creditPrefix: 'Created by',
+      creditSuffix: 'in collaboration with AI',
     },
   },
 
@@ -762,6 +766,8 @@ export const translations: Record<Lang, TranslationContent> = {
       artProject: 'Ein Kunstprojekt von Dr. Karl Friehs. Der Beitritt ist kostenlos und symbolisch.',
       contactLabel: 'Kontakt',
       privacyButton: 'Datenschutz & DSGVO',
+      creditPrefix: 'Erstellt von',
+      creditSuffix: 'in Zusammenarbeit mit KI',
     },
   },
 };
